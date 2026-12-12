@@ -1,0 +1,8 @@
+# Regole udev per tutte le tastiere cablate Endorfy (VID 3299)
+# Nota: il prefisso 70- garantisce la valutazione prima di 73-seat-late.rules
+# così che systemd-logind applichi correttamente l'ACL TAG+="uaccess" all'utente attivo.
+# Modelli coperti: Omnis K80, Thock TKL K82, Thock K87, Thock Compact K89, Thock 75% K90.
+
+SUBSYSTEM=="hidraw", SUBSYSTEMS=="hid", KERNELS=="0003:3299:*", MODE="0660", TAG+="uaccess"
+SUBSYSTEM=="hidraw", SUBSYSTEMS=="usb", ATTRS{idVendor}=="3299", MODE="0660", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="3299", MODE="0660", TAG+="uaccess"

@@ -1,0 +1,16 @@
+[Desktop Entry]
+Name=endorfina Keyboard Studio
+GenericName=Keyboard Configurator
+GenericName[it]=Configuratore tastiera
+GenericName[zh_CN]=键盘配置工具
+Comment=Configure RGB lighting, key mapping, macros and profiles for wired Endorfy keyboards
+Comment[it]=Configura illuminazione RGB, mappatura tasti, macro e profili per tastiere cablate Endorfy
+Comment[zh_CN]=为 Endorfy 有线键盘配置 RGB 灯光、按键映射、宏和配置文件
+Exec=/usr/bin/endorfina-keyboard-studio %U
+Icon=endorfina-keyboard-studio
+Terminal=false
+Type=Application
+Categories=Settings;HardwareSettings;
+Keywords=Keyboard;RGB;Macro;HID;Thock;Omnis;
+StartupNotify=true
+StartupWMClass=endorfina-keyboard-studio

@@ -1,0 +1,10 @@
+# Dipendenze e output di build
+node_modules/
+dist/
+dist-electron/
+release/
+
+# Area di lavoro locale degli agenti (ledger, diff di revisione)
+.superpowers/
+
+*.log
