@@ -104,6 +104,8 @@ fi
 %{_udevrulesdir}/%{udev_rule}
 
 %changelog
+* Sat Dec 12 2026 Maintainer - 1.2.1-1
+- Pacchetti DEB, AppImage e binario portabile; release automatiche con GitHub Actions
 * Sat Dec 12 2026 Maintainer - 1.2.0-1
 - Interfaccia in italiano, inglese e cinese semplificato; tema chiaro/scuro che segue il sistema
 - La tastiera non resta più bloccata dopo la chiusura dell'app o una scrittura fallita

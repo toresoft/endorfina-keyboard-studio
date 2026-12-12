@@ -1,6 +1,6 @@
 {
   "name": "endorfina-keyboard-studio",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Software di configurazione non ufficiale per le tastiere cablate Endorfy (Omnis K80, Thock TKL K82, Thock K87, Thock Compact K89, Thock 75% K90)",
   "private": true,
   "main": "dist-electron/electron/main.js",
@@ -9,10 +9,14 @@
     "build:renderer": "vite build",
     "build:electron": "tsc -p tsconfig.electron.json",
     "build": "npm run build:electron && npm run build:renderer",
-    "build:rpm": "npm run build && node scripts/build-rpm.mjs",
+    "build:rpm": "npm run build && node scripts/build-packages.mjs rpm",
     "start": "npm run build && electron .",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.electron.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:deb": "npm run build && node scripts/build-packages.mjs deb",
+    "build:appimage": "npm run build && node scripts/build-packages.mjs appimage",
+    "build:tarball": "npm run build && node scripts/build-packages.mjs tarball",
+    "build:packages": "npm run build && node scripts/build-packages.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.511.0",

@@ -1,0 +1,85 @@
+name: Release
+
+# Un tag vX.Y.Z crea la release GitHub con rpm, deb, AppImage, archivio tar.gz e SHA256SUMS.
+# Avviato a mano (workflow_dispatch) costruisce gli stessi pacchetti come artefatti, senza release.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # appimagetool fissato a una versione e verificato con il suo SHA-256
+  APPIMAGETOOL_VERSION: '1.9.1'
+  APPIMAGETOOL_SHA256: ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
+
+jobs:
+  packages:
+    name: Pacchetti Linux x86_64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Il tag deve coincidere con la versione di package.json
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          pkg_version="$(node -p "require('./package.json').version")"
+          if [ "${GITHUB_REF_NAME#v}" != "$pkg_version" ]; then
+            echo "::error::Il tag ${GITHUB_REF_NAME} non coincide con package.json (${pkg_version})"
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Dipendenze
+        run: npm ci
+
+      - name: Typecheck e test
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Strumenti di packaging
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends rpm desktop-file-utils
+          curl -fsSL -o "$RUNNER_TEMP/appimagetool" \
+            "https://github.com/AppImage/appimagetool/releases/download/${APPIMAGETOOL_VERSION}/appimagetool-x86_64.AppImage"
+          echo "${APPIMAGETOOL_SHA256}  $RUNNER_TEMP/appimagetool" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/appimagetool"
+          echo "APPIMAGETOOL=$RUNNER_TEMP/appimagetool" >> "$GITHUB_ENV"
+
+      - name: Build dei pacchetti
+        run: npm run build:packages
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pacchetti-${{ github.ref_name }}
+          path: |
+            release/*.rpm
+            release/*.deb
+            release/*.AppImage
+            release/*.tar.gz
+            release/SHA256SUMS
+          if-no-files-found: error
+
+      - name: Pubblica la release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            release/*.rpm release/*.deb release/*.AppImage release/*.tar.gz release/SHA256SUMS \
+            --title "endorfina Keyboard Studio ${GITHUB_REF_NAME#v}" \
+            --generate-notes \
+            --verify-tag

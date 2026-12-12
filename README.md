@@ -44,6 +44,37 @@ sudo dnf install ./release/endorfina-keyboard-studio-*.rpm
 
 Dalla versione 1.1.0 il pacchetto si chiama `endorfina-keyboard-studio` e sostituisce nelle installazioni precedenti il pacchetto `endorfy-keyboard-studio`. I profili salvati nella cartella `~/.config/endorfy-keyboard-studio` vengono copiati automaticamente in `~/.config/endorfina-keyboard-studio` al primo avvio; la cartella precedente non viene modificata né rimossa.
 
+## Altri formati: DEB, AppImage e binario portabile
+
+| Formato | Comando | Regole `udev` |
+|---|---|---|
+| `.rpm` (Fedora/RHEL) | `npm run build:rpm` | installate automaticamente |
+| `.deb` (Debian/Ubuntu) | `npm run build:deb` | installate automaticamente |
+| `.AppImage` | `npm run build:appimage` | da installare a mano (vedi sotto) |
+| `.tar.gz` portabile | `npm run build:tarball` | `sudo ./install-udev.sh` incluso nell'archivio |
+
+`npm run build:packages` genera tutti i formati in `release/` insieme a `SHA256SUMS`. Per l'AppImage serve `appimagetool` nel `PATH` (o nella variabile `APPIMAGETOOL`), per il DEB `dpkg-deb`, per l'RPM `rpmbuild`.
+
+```bash
+# DEB
+sudo apt install ./release/endorfina-keyboard-studio_*_amd64.deb
+# AppImage
+chmod +x release/endorfina-keyboard-studio-*-x86_64.AppImage && ./release/endorfina-keyboard-studio-*-x86_64.AppImage
+# Binario portabile
+tar -xzf release/endorfina-keyboard-studio-*-linux-x64.tar.gz
+cd endorfina-keyboard-studio-*-linux-x64 && sudo ./install-udev.sh && ./endorfina-keyboard-studio
+```
+
+## Release automatiche (GitHub Actions)
+
+Il workflow `.github/workflows/release.yml` parte a ogni push di un tag `v*` (es. `v1.2.1`): verifica che il tag corrisponda alla `version` di `package.json`, esegue typecheck e test, costruisce RPM, DEB, AppImage e `.tar.gz` su Ubuntu 24.04 e pubblica una GitHub Release con tutti i file e `SHA256SUMS`. Si può avviare anche a mano da *Actions → Release → Run workflow*: in quel caso produce solo gli artifact del job, senza creare la release.
+
+```bash
+npm version patch --no-git-tag-version   # aggiorna package.json
+git commit -am "Release 1.2.1" && git tag v1.2.1
+git push origin main --follow-tags
+```
+
 ## Permessi USB manuali su Linux (`udev`)
 
 Se avvii l'app dallo sorgente senza installare l'RPM, puoi copiare manualmente la regola inclusa in `udev/70-endorfina-keyboards.rules` (numerata `70-` affinché venga valutata prima di `73-seat-late.rules` per applicare `TAG+="uaccess"`):
